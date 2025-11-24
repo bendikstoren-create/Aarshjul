@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Næringslivskalender Vestland & Bergen</title>
+    <!-- Google Fonts for modern typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --primary-blue: #0056b3;
+            --dark-blue: #0f172a;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent-red: #e11d48;
+            --accent-green: #10b981;
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Hero Section */
+        header {
+            background: linear-gradient(135deg, var(--dark-blue), var(--primary-blue));
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        h1 { margin: 0; font-size: 2.5rem; font-weight: 700; }
+        p.subtitle { margin-top: 10px; font-size: 1.1rem; opacity: 0.9; }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: -25px auto 40px;
+            padding: 0 20px;
+        }
+
+        .filter-btn {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .filter-btn:hover { transform: translateY(-2px); }
+
+        /* Grid Layout */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            max-width: 1400px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        /* Card Design */
+        .month-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .month-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px rgba(0,0,0,0.05);
+        }
+
+        .month-card.current {
+            border: 2px solid var(--primary-blue);
+            position: relative;
+        }
+        
+        .month-card.current::after {
+            content: 'NÅ';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--primary-blue);
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .month-header {
+            background: #f8fafc;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+
+        .month-name { font-size: 1.25rem; font-weight: 700; color: var(--dark-blue); }
+        .quarter-tag { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; }
+
+        .event-container {
+            padding: 0;
+            flex-grow: 1;
+        }
+
+        .event-item {
+            padding: 15px 20px;
+            border-bottom: 1px solid #f1f5f9;
+            transition: background 0.1s;
+            text-decoration: none;
+            display: block;
+            color: inherit;
+        }
+        
+        .event-item:last-child { border-bottom: none; }
+        .event-item:hover { background-color: #f8fafc; }
+
+        .event-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .type-finans { color: var(--primary-blue); }
+        .type-konf { color: var(--accent-red); }
+        .type-politikk { color: #8b5cf6; }
+        .type-blandet { color: var(--accent-green); }
+
+        .event-title {
+            display: block;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .event-desc {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Specific lists for financial reports */
+        .company-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .ticker {
+            background: #e0f2fe;
+            color: #0369a1;
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.8rem; }
+            .controls { flex-direction: column; align-items: center; }
+            .filter-btn { width: 100%; max-width: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Næringslivskalender Vestland</h1>
+    <p class="subtitle">Årshjul for finans, sjømat og industri i Bergen og omegn</p>
+</header>
+
+<div class="controls">
+    <button class="filter-btn active" onclick="filterEvents('all')">Alle hendelser</button>
+    <button class="filter-btn" onclick="filterEvents('finans')">Kun Finans & Børs</button>
+</div>
+
+<div class="calendar-grid" id="calendarGrid">
+
+    <!-- JANUAR -->
+    <article class="month-card" data-month="0">
+        <div class="month-header">
+            <span class="month-name">Januar</span>
+            <span class="quarter-tag">Q1 Start</span>
+        </div>
+        <div class="event-container">
+            <a href="https://www.spv.no/om-oss/investor-relations" target="_blank" class="event-item category-finans">
+                <div class="event-meta type-finans">Resultatsesong (Tjuvstart)</div>
+                <span class="event-title">Q4-rapportering starter</span>
+                <span class="event-desc">Sparebanken Vest er ofte først ute med tallene for fjoråret.</span>
+                <div class="company-list">
+                    <span class="ticker">SVEG</span>
+                </div>
+            </a>
+            <a href="https://www.bergen-chamber.no/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-konf">Konferanse</div>
+                <span class="event-title">Bergen Næringsråd Årsmiddag/Kick-off</span>
+                <span class="event-desc">Politisk ledelse og næringslivstoppene setter agendaen.</span>
+            </a>
+             <div class="event-item category-finans">
+                <div class="event-meta type-finans">Makro</div>
+                <span class="event-title">Vestlandsindeksen Q4</span>
+                <span class="event-desc">Temperaturmåler for bedriftene på Vestlandet.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- FEBRUAR -->
+    <article class="month-card" data-month="1">
+        <div class="month-header">
+            <span class="month-name">Februar</span>
+            <span class="quarter-tag">Q1</span>
+        </div>
+        <div class="event-container">
+            <a href="https://vestlandskonferansen.no/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-konf">Hovedkonferanse</div>
+                <span class="event-title">Vestlandskonferansen</span>
+                <span class="event-desc">Grieghallen. Fokus på grønn omstilling og regional kraft.</span>
+            </a>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Børs & Finans</div>
+                <span class="event-title">Stor Q4-rapportering</span>
+                <span class="event-desc">Tunge dager på Oslo Børs for Bergensselskapene.</span>
+                <div class="company-list">
+                    <span class="ticker">MOWI</span>
+                    <span class="ticker">LSG (Lerøy)</span>
+                    <span class="ticker">ODL (Odfjell Drilling)</span>
+                    <span class="ticker">AUSS (Austevoll)</span>
+                    <span class="ticker">GSF (Grieg)</span>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- MARS -->
+    <article class="month-card" data-month="2">
+        <div class="month-header">
+            <span class="month-name">Mars</span>
+            <span class="quarter-tag">Q1 Slutt</span>
+        </div>
+        <div class="event-container">
+            <a href="https://nor-seafood.com/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-blandet">Sjømat & Finans</div>
+                <span class="event-title">North Atlantic Seafood Forum (NASF)</span>
+                <span class="event-desc">Verdens største sjømatkonferanse for investorer og toppledere.</span>
+            </a>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Rapportering</div>
+                <span class="event-title">Årsrapporter publiseres</span>
+                <span class="event-desc">Selskapene slipper fullstendige årsregnskap og bærekraftsrapporter.</span>
+            </div>
+            <a href="https://symposiet.no/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-konf">NHH</div>
+                <span class="event-title">NHH-Symposiet (Oddetallsår)</span>
+                <span class="event-desc">Europas største studentdrevne næringslivskonferanse.</span>
+            </a>
+        </div>
+    </article>
+
+    <!-- APRIL -->
+    <article class="month-card" data-month="3">
+        <div class="month-header">
+            <span class="month-name">April</span>
+            <span class="quarter-tag">Q2 Start</span>
+        </div>
+        <div class="event-container">
+            <a href="https://www.oneoceanweek.com/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-blandet">Havnæring</div>
+                <span class="event-title">One Ocean Week</span>
+                <span class="event-desc">Uke med fokus på maritim innovasjon. Statsråd Lehmkuhl er sentral.</span>
+            </a>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Eierstyring</div>
+                <span class="event-title">Generalforsamlinger (AGM)</span>
+                <span class="event-desc">Sesong for godkjenning av regnskap og <strong>utbytteutbetaling</strong>.</span>
+                <div class="company-list">
+                    <span class="ticker">DNB</span>
+                    <span class="ticker">MOWI</span>
+                    <span class="ticker">ODF (Odfjell SE)</span>
+                </div>
+            </div>
+        </div>
+    </article>
+
+    <!-- MAI -->
+    <article class="month-card" data-month="4">
+        <div class="month-header">
+            <span class="month-name">Mai</span>
+            <span class="quarter-tag">Q2</span>
+        </div>
+        <div class="event-container">
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Resultatsesong</div>
+                <span class="event-title">Q1-Rapportering</span>
+                <span class="event-desc">Første sjekkpunkt for året. Lakseprisen på vinteren avgjør mye.</span>
+                <div class="company-list">
+                    <span class="ticker">MOWI</span>
+                    <span class="ticker">LSG</span>
+                    <span class="ticker">SVEG</span>
+                    <span class="ticker">DOF</span>
+                </div>
+            </div>
+            <a href="https://www.fib.no/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-konf">Nettverk</div>
+                <span class="event-title">Festspillene i Bergen</span>
+                <span class="event-desc">Festspill-lunsjene er viktige uformelle møteplasser for B2B.</span>
+            </a>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Skatteetaten</div>
+                <span class="event-title">Frist Skattemelding</span>
+                <span class="event-desc">31. mai for næringsdrivende og AS.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- JUNI -->
+    <article class="month-card" data-month="5">
+        <div class="month-header">
+            <span class="month-name">Juni</span>
+            <span class="quarter-tag">Q2 Slutt</span>
+        </div>
+        <div class="event-container">
+            <a href="https://ocean-industries.com/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-blandet">Industri</div>
+                <span class="event-title">Industriuka (Varierer) / Ocean Summit</span>
+                <span class="event-desc">Fokus på leverandørindustrien og maritime løsninger.</span>
+            </a>
+            <a href="https://startupextreme.co/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-konf">Tech / Startup</div>
+                <span class="event-title">Startup Extreme</span>
+                <span class="event-desc">Voss/Bergen. Kobler investorer med Vestlandets gründere.</span>
+            </a>
+             <div class="event-item category-finans">
+                <div class="event-meta type-finans">Makro</div>
+                <span class="event-title">Revidert Nasjonalbudsjett</span>
+                <span class="event-desc">Stortinget vedtar justeringer i statsbudsjettet før sommeren.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- JULI -->
+    <article class="month-card" data-month="6">
+        <div class="month-header">
+            <span class="month-name">Juli</span>
+            <span class="quarter-tag">Q3 Start</span>
+        </div>
+        <div class="event-container">
+            <div class="event-item category-blandet">
+                <div class="event-meta type-blandet">Nøkkeltall</div>
+                <span class="event-title">Turisme & Handel</span>
+                <span class="event-desc">Kritisk inntjeningsmåned for hotell, restaurant og Bergen Havn.</span>
+            </div>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Stille periode</div>
+                <span class="event-title">Silent Period</span>
+                <span class="event-desc">Børsnoterte selskaper går i "stille periode" før Q2-tallene.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- AUGUST -->
+    <article class="month-card" data-month="7">
+        <div class="month-header">
+            <span class="month-name">August</span>
+            <span class="quarter-tag">Q3</span>
+        </div>
+        <div class="event-container">
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Resultatsesong</div>
+                <span class="event-title">Q2 / Halvårsrapportering</span>
+                <span class="event-desc">Viktig statusoppdatering. Selskaper med avvikende regnskapsår.</span>
+                <div class="company-list">
+                    <span class="ticker">MOWI</span>
+                    <span class="ticker">LSG</span>
+                    <span class="ticker">SVEG</span>
+                    <span class="ticker">ODL</span>
+                </div>
+            </div>
+            <a href="https://arendalsuka.no/" target="_blank" class="event-item category-politikk">
+                <div class="event-meta type-politikk">Politikk</div>
+                <span class="event-title">Arendalsuka</span>
+                <span class="event-desc">Vestlandets lobbyister (Energi, Havvind, Vei) reiser sørover.</span>
+            </a>
+            <div class="event-item category-konf">
+                <div class="event-meta type-blandet">Energi</div>
+                <span class="event-title">ONS (Stavanger - Partallsår)</span>
+                <span class="event-desc">Enorm betydning for offshorenæringen på Sotra og Mongstad.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- SEPTEMBER -->
+    <article class="month-card" data-month="8">
+        <div class="month-header">
+            <span class="month-name">September</span>
+            <span class="quarter-tag">Q3 Slutt</span>
+        </div>
+        <div class="event-container">
+            <a href="https://matfest.no/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-blandet">Matnæring</div>
+                <span class="event-title">Bergen Matfestival</span>
+                <span class="event-desc">Viktig utstillingsvindu for lokalmatprodusenter i fylket.</span>
+            </a>
+            <a href="https://www.dnb.no/bedrift/dnb-nxt" target="_blank" class="event-item category-finans">
+                <div class="event-meta type-finans">Invest</div>
+                <span class="event-title">DNB NXT</span>
+                <span class="event-desc">Møteplass for gründere og investorkapital.</span>
+            </a>
+             <div class="event-item category-politikk">
+                <div class="event-meta type-politikk">Regjeringen</div>
+                <span class="event-title">Budsjettlekkasjer</span>
+                <span class="event-desc">Mediene begynner å lekke nyheter om statsbudsjettet.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- OKTOBER -->
+    <article class="month-card" data-month="9">
+        <div class="month-header">
+            <span class="month-name">Oktober</span>
+            <span class="quarter-tag">Q4 Start</span>
+        </div>
+        <div class="event-container">
+            <a href="https://www.regjeringen.no/" target="_blank" class="event-item category-politikk">
+                <div class="event-meta type-politikk">Makroøkonomi</div>
+                <span class="event-title">Statsbudsjettet legges frem</span>
+                <span class="event-desc">Ca. 6. okt. Definerer rammevilkår (Lakseskatt, Formueskatt, CO2).</span>
+            </a>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Rapport</div>
+                <span class="event-title">Vestlandsindeksen Q3</span>
+                <span class="event-desc">Hvordan ser bedriftene på vinteren som kommer?</span>
+            </div>
+             <div class="event-item category-blandet">
+                <div class="event-meta type-blandet">Eksport</div>
+                <span class="event-title">Sjømat-toppen</span>
+                <span class="event-desc">Eksportvolumet av laks øker kraftig frem mot jul.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- NOVEMBER -->
+    <article class="month-card" data-month="10">
+        <div class="month-header">
+            <span class="month-name">November</span>
+            <span class="quarter-tag">Q4</span>
+        </div>
+        <div class="event-container">
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Resultatsesong</div>
+                <span class="event-title">Q3-Rapportering</span>
+                <span class="event-desc">Siste store tallslipp før årsoppgjøret.</span>
+                <div class="company-list">
+                    <span class="ticker">MOWI</span>
+                    <span class="ticker">LSG</span>
+                    <span class="ticker">SVEG</span>
+                    <span class="ticker">ODL</span>
+                    <span class="ticker">DOF</span>
+                </div>
+            </div>
+            <a href="https://www.bergen-chamber.no/" target="_blank" class="event-item category-konf">
+                <div class="event-meta type-konf">Høydepunkt</div>
+                <span class="event-title">Bergen Næringsråds Årskonferanse</span>
+                <span class="event-desc">Samler "alle" i Grieghallen. Kåring av Årets Bedrift.</span>
+            </a>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Skatteetaten</div>
+                <span class="event-title">Skattelistene offentliggjøres</span>
+                <span class="event-desc">Tallene for inntekt og formue blir søkbare.</span>
+            </div>
+        </div>
+    </article>
+
+    <!-- DESEMBER -->
+    <article class="month-card" data-month="11">
+        <div class="month-header">
+            <span class="month-name">Desember</span>
+            <span class="quarter-tag">Q4 Slutt</span>
+        </div>
+        <div class="event-container">
+            <div class="event-item category-blandet">
+                <div class="event-meta type-blandet">Handel</div>
+                <span class="event-title">Julehandelen</span>
+                <span class="event-desc">Årets viktigste måned for kjøpesentrene (Lagunen/Åsane/Galleriet).</span>
+            </div>
+            <div class="event-item category-finans">
+                <div class="event-meta type-finans">Økonomistyring</div>
+                <span class="event-title">Årsslutt-disponeringer</span>
+                <span class="event-desc">Siste frist for utbyttebeslutninger, investeringer og skattegrep før nyttår.</span>
+            </div>
+             <div class="event-item category-finans">
+                <div class="event-meta type-finans">Sentralbanken</div>
+                <span class="event-title">Rentemøte</span>
+                <span class="event-desc">Norges Bank har ofte rentemøte midt i desember. Påvirker bolig og bedrift.</span>
+            </div>
+        </div>
+    </article>
+
+</div>
+
+<footer>
+    <p>Oversikten er basert på historiske tidspunkter. Sjekk alltid selskapenes egne børsmeldinger for eksakte datoer.</p>
+</footer>
+
+<script>
+    // Funksjon for å sette aktiv måned
+    document.addEventListener("DOMContentLoaded", function() {
+        const date = new Date();
+        const currentMonth = date.getMonth(); 
+        
+        const cards = document.querySelectorAll('.month-card');
+        
+        cards.forEach(card => {
+            if(parseInt(card.getAttribute('data-month')) === currentMonth) {
+                card.classList.add('current');
+            }
+        });
+    });
+
+    // Enkel filtreringsfunksjon
+    function filterEvents(category) {
+        const buttons = document.querySelectorAll('.filter-btn');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        const items = document.querySelectorAll('.event-item');
+        
+        items.forEach(item => {
+            if (category === 'all') {
+                item.style.display = 'block';
+            } else {
+                if (item.classList.contains('category-' + category)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
